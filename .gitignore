@@ -2,5 +2,7 @@ node_modules/
 .expo/
 dist/
 .env
+.env.*
+!.env.example
 *.apk
 expo-env.d.ts
