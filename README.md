@@ -9,7 +9,7 @@ Made for IJSE ITS 2127 Advanced Mobile Developer final assignment.
 - Make a genuinely playable game with a responsive UI for phone, tablet, laptop and desktop.
 
 ## 3. Technologies Used
-React Native, Expo, JavaScript, Firebase Authentication, Firebase Firestore, React Context API, React Navigation (stack + tabs), AsyncStorage, Expo Vector Icons, Expo Image Picker, Expo Web.
+React Native, Expo, TypeScript (strict mode), Firebase Authentication, Firebase Firestore, React Context API, React Navigation (stack + tabs), AsyncStorage, Expo Vector Icons, Expo Image Picker, Expo Web.
 
 ## 4. Main Features
 - Register, login, logout, saved login session, form validation
@@ -33,7 +33,7 @@ Splash, Login, Register, Home, Game (with Pause and Game Over screens shown on t
 
 ## 7. Project Structure
 ```
-App.js            app start, wraps the Context providers
+App.tsx           app start, wraps the Context providers
 src/components    Chicken, GameBoard, Overlays, UI parts
 src/screens       all screens
 src/navigation    stack + tab navigation
@@ -62,6 +62,8 @@ cp .env.example .env     # then fill in your Firebase values
 ```
 
 ## 10. Run on Android
+Check the types any time with `npm run typecheck`.
+
 ```
 npx expo start
 ```

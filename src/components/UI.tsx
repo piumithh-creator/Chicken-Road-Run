@@ -1,10 +1,19 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, TextInput, ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
+import { ReactNode } from 'react';
+import {
+  View, Text, TouchableOpacity, TextInput, ActivityIndicator, ScrollView, StyleSheet,
+  StyleProp, ViewStyle, TextStyle, TextInputProps,
+} from 'react-native';
 import { colors } from '../utils/theme';
 import useLayout from '../utils/useLayout';
 
+interface ScreenProps {
+  children: ReactNode;
+  scroll?: boolean;
+  style?: StyleProp<ViewStyle>;
+}
+
 // Page wrapper: centers the content and limits its width on big screens
-export function Screen({ children, scroll = true, style }) {
+export function Screen({ children, scroll = true, style }: ScreenProps) {
   const { maxWidth } = useLayout();
   const inner = [styles.inner, { maxWidth }, style];
   if (!scroll) return <View style={styles.page}><View style={inner}>{children}</View></View>;
@@ -15,12 +24,22 @@ export function Screen({ children, scroll = true, style }) {
   );
 }
 
-export function Title({ children, style }) {
+export function Title({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) {
   const { fontScale } = useLayout();
   return <Text style={[styles.title, { fontSize: 28 * fontScale }, style]}>{children}</Text>;
 }
 
-export function Button({ title, onPress, color = colors.primary, loading, disabled, small, style }) {
+interface ButtonProps {
+  title: string;
+  onPress: () => void;
+  color?: string;
+  loading?: boolean;
+  disabled?: boolean;
+  small?: boolean;
+  style?: StyleProp<ViewStyle>;
+}
+
+export function Button({ title, onPress, color = colors.primary, loading, disabled, small, style }: ButtonProps) {
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -33,15 +52,15 @@ export function Button({ title, onPress, color = colors.primary, loading, disabl
   );
 }
 
-export function Card({ children, style }) {
+export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   return <View style={[styles.card, style]}>{children}</View>;
 }
 
-export function Input(props) {
+export function Input(props: TextInputProps) {
   return <TextInput placeholderTextColor={colors.muted} autoCapitalize="none" {...props} style={[styles.input, props.style]} />;
 }
 
-export function ErrorText({ children }) {
+export function ErrorText({ children }: { children?: ReactNode }) {
   return children ? <Text style={styles.error}>{children}</Text> : null;
 }
 

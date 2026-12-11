@@ -14,13 +14,15 @@ export const colors = {
   muted: '#7b8094',
 };
 
-export const characters = [
+import type { Character } from '../types';
+
+export const characters: Character[] = [
   { id: 'default', name: 'Default Chicken', color: '#f7efe0', price: 0 },
   { id: 'brown', name: 'Brown Chicken', color: '#a0622d', price: 20 },
   { id: 'white', name: 'White Chicken', color: '#ffffff', price: 50 },
   { id: 'golden', name: 'Golden Chicken', color: '#ffc400', price: 100 },
 ];
 
-export function getCharacter(id) {
+export function getCharacter(id?: string): Character {
   return characters.find((c) => c.id === id) || characters[0];
 }

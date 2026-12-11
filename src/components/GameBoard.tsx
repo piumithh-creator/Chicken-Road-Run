@@ -1,13 +1,19 @@
-import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { COLS, VISIBLE_ROWS, ROWS_BEHIND } from '../game/engine';
 import { colors } from '../utils/theme';
+import type { GameWorld } from '../types';
 import Chicken from './Chicken';
 
 const carColors = ['#e63946', '#457b9d', '#f4a261', '#9b5de5', '#2a9d8f'];
 
-// Draws the visible part of the world. "tick" only forces a redraw.
-export default function GameBoard({ game, cell, characterColor }) {
+// Draws the visible part of the world.
+interface GameBoardProps {
+  game: GameWorld;
+  cell: number; // size of one square in pixels
+  characterColor: string;
+}
+
+export default function GameBoard({ game, cell, characterColor }: GameBoardProps) {
   const baseRow = game.player.row - ROWS_BEHIND;
   const rows = [];
   for (let i = VISIBLE_ROWS - 1; i >= 0; i--) rows.push(baseRow + i); // top to bottom

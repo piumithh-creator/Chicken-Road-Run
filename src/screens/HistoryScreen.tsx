@@ -1,43 +1,46 @@
-import React, { useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Screen, Title, Card, Button, Input, ErrorText, Loading } from '../components/UI';
 import { getGameSessions, updateSessionNote, deleteGameSession } from '../services/gameService';
 import { useAuth } from '../contexts/AuthContext';
+import type { Timestamp } from 'firebase/firestore';
 import { colors } from '../utils/theme';
+import type { GameSession } from '../types';
 
-function formatDate(timestamp) {
+function formatDate(timestamp?: Timestamp): string {
   if (!timestamp) return 'Just now';
   return timestamp.toDate().toLocaleString();
 }
 
 export default function HistoryScreen() {
   const { user } = useAuth();
-  const [sessions, setSessions] = useState([]);
+  const [sessions, setSessions] = useState<GameSession[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [editingId, setEditingId] = useState(null); // session whose note is being edited
+  const [editingId, setEditingId] = useState<string | null>(null); // session whose note is being edited
   const [noteText, setNoteText] = useState('');
-  const [deletingId, setDeletingId] = useState(null); // session waiting for delete confirmation
+  const [deletingId, setDeletingId] = useState<string | null>(null); // session waiting for delete confirmation
 
   // READ
   useFocusEffect(
     useCallback(() => {
+      if (!user) return;
       setLoading(true);
       getGameSessions(user.uid)
         .then(setSessions)
         .catch(() => setError('Could not load your games.'))
         .finally(() => setLoading(false));
-    }, [user.uid])
+    }, [user])
   );
 
-  function startEdit(session) {
+  function startEdit(session: GameSession) {
     setEditingId(session.id);
     setNoteText(session.note || '');
   }
 
   // UPDATE
-  async function saveNote(id) {
+  async function saveNote(id: string) {
     try {
       await updateSessionNote(id, noteText.trim());
       setSessions(sessions.map((s) => (s.id === id ? { ...s, note: noteText.trim() } : s)));
@@ -48,7 +51,7 @@ export default function HistoryScreen() {
   }
 
   // DELETE
-  async function remove(id) {
+  async function remove(id: string) {
     try {
       await deleteGameSession(id);
       setSessions(sessions.filter((s) => s.id !== id));

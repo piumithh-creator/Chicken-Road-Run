@@ -1,17 +1,30 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 import {
   onAuthStateChanged, createUserWithEmailAndPassword,
-  signInWithEmailAndPassword, signOut, updateProfile,
+  signInWithEmailAndPassword, signOut, updateProfile, User,
 } from 'firebase/auth';
 import { auth } from '../firebase/config';
 import { createUserProfile, ensureUserProfile } from '../services/gameService';
 
-const AuthContext = createContext();
-export const useAuth = () => useContext(AuthContext);
+interface AuthContextValue {
+  user: User | null;
+  loading: boolean;
+  register: (email: string, password: string, username: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<void>;
+  logout: () => Promise<void>;
+}
+
+const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+
+export function useAuth(): AuthContextValue {
+  const value = useContext(AuthContext);
+  if (!value) throw new Error('useAuth must be used inside AuthProvider');
+  return value;
+}
 
 // Turns Firebase error codes into messages a player can understand
-export function friendlyError(error) {
-  const messages = {
+export function friendlyError(error: unknown): string {
+  const messages: Record<string, string> = {
     'auth/invalid-email': 'That email address is not valid.',
     'auth/email-already-in-use': 'An account with this email already exists.',
     'auth/weak-password': 'Password must be at least 6 characters.',
@@ -21,11 +34,12 @@ export function friendlyError(error) {
     'auth/network-request-failed': 'No internet connection.',
     'auth/too-many-requests': 'Too many tries. Please wait and try again.',
   };
-  return messages[error.code] || 'Something went wrong. Please try again.';
+  const code = (error as { code?: string })?.code ?? '';
+  return messages[code] || 'Something went wrong. Please try again.';
 }
 
-export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true); // true until Firebase tells us if someone is logged in
 
   useEffect(() => {
@@ -36,13 +50,13 @@ export function AuthProvider({ children }) {
     return unsubscribe;
   }, []);
 
-  async function register(email, password, username) {
+  async function register(email: string, password: string, username: string) {
     const result = await createUserWithEmailAndPassword(auth, email, password);
     await updateProfile(result.user, { displayName: username });
     await createUserProfile(result.user, username);
   }
 
-  async function login(email, password) {
+  async function login(email: string, password: string) {
     const result = await signInWithEmailAndPassword(auth, email, password);
     await ensureUserProfile(result.user);
   }

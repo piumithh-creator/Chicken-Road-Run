@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { Screen, Title, Input, Button, ErrorText, Card } from '../components/UI';
 import Chicken from '../components/Chicken';
 import { useAuth, friendlyError } from '../contexts/AuthContext';
 import { colors } from '../utils/theme';
+import type { LoginScreenProps } from '../types';
 
-export default function LoginScreen({ navigation }) {
+export default function LoginScreen({ navigation }: LoginScreenProps) {
   const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

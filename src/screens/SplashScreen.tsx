@@ -1,4 +1,3 @@
-import React from 'react';
 import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
 import Chicken from '../components/Chicken';
 import { colors } from '../utils/theme';

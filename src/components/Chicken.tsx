@@ -1,8 +1,7 @@
-import React from 'react';
 import { View } from 'react-native';
 
 // Chicken drawn with simple Views (no image files needed)
-export default function Chicken({ color = '#f7efe0', size = 40 }) {
+export default function Chicken({ color = '#f7efe0', size = 40 }: { color?: string; size?: number }) {
   const s = size;
   return (
     <View style={{ width: s, height: s, alignItems: 'center', justifyContent: 'center' }}>

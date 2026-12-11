@@ -1,14 +1,15 @@
-import React, { useCallback, useState } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { useCallback, useState } from 'react';
+import { Text, StyleSheet } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Screen, Title, Card, ErrorText, Loading } from '../components/UI';
 import { getLeaderboard } from '../services/gameService';
 import { useAuth } from '../contexts/AuthContext';
 import { colors } from '../utils/theme';
+import type { LeaderboardEntry } from '../types';
 
 export default function LeaderboardScreen() {
   const { user } = useAuth();
-  const [players, setPlayers] = useState([]);
+  const [players, setPlayers] = useState<LeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -31,7 +32,7 @@ export default function LeaderboardScreen() {
       <ErrorText>{error}</ErrorText>
       {players.length === 0 && !error && <Text style={styles.empty}>No scores yet. Play a game to be first!</Text>}
       {players.map((p, index) => (
-        <Card key={p.id} style={[styles.row, p.id === user.uid && { borderColor: colors.primary, borderWidth: 2 }]}>
+        <Card key={p.id} style={[styles.row, p.id === user?.uid && { borderColor: colors.primary, borderWidth: 2 }]}>
           <Text style={styles.rank}>{index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : index + 1}</Text>
           <Text style={styles.name}>{p.username}</Text>
           <Text style={styles.score}>{p.bestScore}</Text>

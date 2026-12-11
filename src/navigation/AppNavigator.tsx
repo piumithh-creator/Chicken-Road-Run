@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../contexts/AuthContext';
 import useLayout from '../utils/useLayout';
 import { colors } from '../utils/theme';
+import type { RootStackParamList, TabParamList } from '../types';
 import SplashScreen from '../screens/SplashScreen';
 import LoginScreen from '../screens/LoginScreen';
 import RegisterScreen from '../screens/RegisterScreen';
@@ -17,17 +18,17 @@ import HistoryScreen from '../screens/HistoryScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 
-const Stack = createNativeStackNavigator();
-const Tab = createBottomTabNavigator();
+const Stack = createNativeStackNavigator<RootStackParamList>();
+const Tab = createBottomTabNavigator<TabParamList>();
 
-const tabs = [
-  { name: 'Home', component: HomeScreen, icon: 'home' },
-  { name: 'Characters', component: CharactersScreen, icon: 'happy' },
-  { name: 'Leaderboard', component: LeaderboardScreen, icon: 'trophy' },
-  { name: 'History', component: HistoryScreen, icon: 'time' },
-  { name: 'Profile', component: ProfileScreen, icon: 'person' },
-  { name: 'Settings', component: SettingsScreen, icon: 'settings' },
-];
+const tabIcons: Record<keyof TabParamList, keyof typeof Ionicons.glyphMap> = {
+  Home: 'home',
+  Characters: 'happy',
+  Leaderboard: 'trophy',
+  History: 'time',
+  Profile: 'person',
+  Settings: 'settings',
+};
 
 // Bottom tabs on phones/tablets, side menu on laptops and desktops
 function MainTabs() {
@@ -40,11 +41,16 @@ function MainTabs() {
         tabBarActiveTintColor: colors.primaryDark,
         tabBarLabelPosition: isWide ? 'below-icon' : undefined,
         tabBarIcon: ({ color, size }) => (
-          <Ionicons name={tabs.find((t) => t.name === route.name).icon} size={size} color={color} />
+          <Ionicons name={tabIcons[route.name]} size={size} color={color} />
         ),
       })}
     >
-      {tabs.map((t) => <Tab.Screen key={t.name} name={t.name} component={t.component} />)}
+      <Tab.Screen name="Home" component={HomeScreen} />
+      <Tab.Screen name="Characters" component={CharactersScreen} />
+      <Tab.Screen name="Leaderboard" component={LeaderboardScreen} />
+      <Tab.Screen name="History" component={HistoryScreen} />
+      <Tab.Screen name="Profile" component={ProfileScreen} />
+      <Tab.Screen name="Settings" component={SettingsScreen} />
     </Tab.Navigator>
   );
 }

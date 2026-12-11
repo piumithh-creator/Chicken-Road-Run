@@ -2,32 +2,34 @@
 // The world is a list of lanes (rows). Row 0 is where the chicken starts.
 // Sizes are in "cells". One cell = one chicken step.
 
+import type { GameWorld, Lane, Mover } from '../types';
+
 export const COLS = 9;
 export const VISIBLE_ROWS = 11;
 export const ROWS_BEHIND = 3; // rows shown below the chicken
 
-function randomInt(min, max) {
+function randomInt(min: number, max: number): number {
   return min + Math.floor(Math.random() * (max - min + 1));
 }
 
 // Every 15 rows the game gets harder
-export function getLevel(row) {
+export function getLevel(row: number): number {
   return Math.floor(row / 15);
 }
 
 // Cars or logs, spread evenly across the lane
-function makeMovers(count, width) {
+function makeMovers(count: number, width: number): Mover[] {
   const gap = COLS / count;
-  const items = [];
+  const items: Mover[] = [];
   for (let i = 0; i < count; i++) {
     items.push({ x: i * gap + Math.random() * 0.5, w: width });
   }
   return items;
 }
 
-export function makeLane(row) {
+export function makeLane(row: number): Lane {
   const level = getLevel(row);
-  const lane = { row, type: 'grass', items: [], trees: [], coins: [], speed: 0, dir: 1 };
+  const lane: Lane = { row, type: 'grass', items: [], trees: [], coins: [], speed: 0, dir: 1 };
   if (row < 3) return lane; // safe start area
 
   const pick = Math.random();
@@ -54,8 +56,8 @@ export function makeLane(row) {
   return lane;
 }
 
-export function newGame() {
-  const lanes = {};
+export function newGame(): GameWorld {
+  const lanes: Record<number, Lane> = {};
   for (let r = 0; r < 25; r++) lanes[r] = makeLane(r);
   return {
     lanes,
@@ -69,24 +71,24 @@ export function newGame() {
 }
 
 // Is the middle of the chicken on top of a log?
-function logUnder(lane, x) {
+function logUnder(lane: Lane, x: number): Mover | undefined {
   const center = x + 0.5;
   return lane.items.find((log) => center >= log.x && center <= log.x + log.w);
 }
 
-function hitsCar(lane, x) {
+function hitsCar(lane: Lane, x: number): boolean {
   // Chicken is a bit narrower than a cell so near misses feel fair
   const left = x + 0.2;
   const right = x + 0.8;
   return lane.items.some((car) => left < car.x + car.w && right > car.x);
 }
 
-function die(game, reason) {
+function die(game: GameWorld, reason: string): void {
   game.alive = false;
   game.deathReason = reason;
 }
 
-function collectCoin(game) {
+function collectCoin(game: GameWorld): void {
   const lane = game.lanes[game.player.row];
   const col = Math.round(game.player.x);
   const index = lane.coins.indexOf(col);
@@ -97,7 +99,7 @@ function collectCoin(game) {
 }
 
 // Called when the chicken lands in a new place
-function checkLanding(game) {
+function checkLanding(game: GameWorld): void {
   const lane = game.lanes[game.player.row];
   if (lane.type === 'river' && !logUnder(lane, game.player.x)) die(game, 'You fell in the river!');
   if (lane.type === 'road' && hitsCar(lane, game.player.x)) die(game, 'A car hit you!');
@@ -105,7 +107,7 @@ function checkLanding(game) {
 }
 
 // dx: -1 left, 1 right. dy: 1 forward, -1 backward
-export function movePlayer(game, dx, dy) {
+export function movePlayer(game: GameWorld, dx: number, dy: number): void {
   if (!game.alive) return;
   const player = game.player;
 
@@ -136,7 +138,7 @@ export function movePlayer(game, dx, dy) {
 }
 
 // Called many times per second. dt = seconds since the last call.
-export function updateGame(game, dt) {
+export function updateGame(game: GameWorld, dt: number): void {
   if (!game.alive) return;
   game.time += dt;
   const player = game.player;
@@ -168,6 +170,6 @@ export function updateGame(game, dt) {
     if (!game.lanes[r]) game.lanes[r] = makeLane(r);
   }
   Object.keys(game.lanes).forEach((key) => {
-    if (Number(key) < player.row - 8) delete game.lanes[key];
+    if (Number(key) < player.row - 8) delete game.lanes[Number(key)];
   });
 }

@@ -1,15 +1,15 @@
-import React from 'react';
 import { View, Text, Switch, StyleSheet } from 'react-native';
 import { Screen, Title, Card, Button } from '../components/UI';
 import { useSettings } from '../contexts/SettingsContext';
 import { useAuth } from '../contexts/AuthContext';
 import { colors } from '../utils/theme';
+import type { Settings } from '../types';
 
 export default function SettingsScreen() {
   const { settings, toggle, resetSettings } = useSettings();
   const { logout } = useAuth();
 
-  const options = [
+  const options: [keyof Settings, string][] = [
     ['sound', 'Sound'],
     ['music', 'Music'],
     ['vibration', 'Vibration'],

@@ -1,9 +1,11 @@
 import { useWindowDimensions } from 'react-native';
 
 // Breakpoints: phone < 600, tablet < 1024, laptop < 1440, desktop >= 1440
+export type Device = 'phone' | 'tablet' | 'laptop' | 'desktop';
+
 export default function useLayout() {
   const { width, height } = useWindowDimensions();
-  let device = 'phone';
+  let device: Device = 'phone';
   if (width >= 1440) device = 'desktop';
   else if (width >= 1024) device = 'laptop';
   else if (width >= 600) device = 'tablet';

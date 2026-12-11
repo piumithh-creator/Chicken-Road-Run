@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { View, Text, TouchableOpacity, PanResponder, Vibration, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { newGame, movePlayer, updateGame, COLS, VISIBLE_ROWS } from '../game/engine';
@@ -10,10 +10,11 @@ import { usePlayer } from '../contexts/PlayerContext';
 import { useSettings } from '../contexts/SettingsContext';
 import useLayout from '../utils/useLayout';
 import { colors, getCharacter } from '../utils/theme';
+import type { GameResult, GameScreenProps, GameWorld } from '../types';
 
 const METERS_PER_ROW = 10; // distance = rows crossed x 10
 
-export default function GameScreen({ navigation }) {
+export default function GameScreen({ navigation }: GameScreenProps) {
   const { status, setStatus, score, setScore, coins, setCoins, result, startGame, finishGame } = useGame();
   const { profile, recordGame } = usePlayer();
   const { settings } = useSettings();
@@ -50,9 +51,9 @@ export default function GameScreen({ navigation }) {
     }
   }
 
-  async function endGame(game) {
+  async function endGame(game: GameWorld) {
     if (settings.vibration) Vibration.vibrate(300);
-    const finalResult = {
+    const finalResult: GameResult = {
       score: game.maxRow,
       coins: game.coins,
       distance: game.maxRow * METERS_PER_ROW,
@@ -83,7 +84,7 @@ export default function GameScreen({ navigation }) {
     return () => clearInterval(timer);
   }, [status]);
 
-  const handleMove = useCallback((dx, dy) => {
+  const handleMove = useCallback((dx: number, dy: number) => {
     if (status !== 'playing') return;
     movePlayer(gameRef.current, dx, dy);
     afterUpdate();
@@ -171,7 +172,7 @@ export default function GameScreen({ navigation }) {
   );
 }
 
-function ArrowButton({ icon, onPress }) {
+function ArrowButton({ icon, onPress }: { icon: keyof typeof Ionicons.glyphMap; onPress: () => void }) {
   return (
     <TouchableOpacity onPress={onPress} style={styles.arrow} activeOpacity={0.7}>
       <Ionicons name={icon} size={30} color="#fff" />

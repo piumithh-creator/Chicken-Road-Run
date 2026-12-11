@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Screen, Title, Card, Button, ErrorText, Loading } from '../components/UI';
 import Chicken from '../components/Chicken';
 import { usePlayer } from '../contexts/PlayerContext';
 import { characters, colors } from '../utils/theme';
+import type { CharacterId } from '../types';
 
 // Character selection + shop in one screen
 export default function CharactersScreen() {
@@ -13,7 +14,7 @@ export default function CharactersScreen() {
 
   if (!profile) return <Loading />;
 
-  async function handleUnlock(id) {
+  async function handleUnlock(id: CharacterId) {
     if (busy) return;
     setBusy(true);
     try {

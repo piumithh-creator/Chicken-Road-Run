@@ -2,17 +2,21 @@ import { useEffect } from 'react';
 import { Platform } from 'react-native';
 
 // Keyboard controls (web only). Arrow keys / WASD move, Space pauses.
-export default function useKeyboard(onMove, onPause, active) {
+export default function useKeyboard(
+  onMove: (dx: number, dy: number) => void,
+  onPause: () => void,
+  active: boolean
+): void {
   useEffect(() => {
     if (Platform.OS !== 'web' || !active) return;
 
-    function handleKey(event) {
+    function handleKey(event: KeyboardEvent) {
       // Ignore the keys while the user types in a text box
-      const tag = event.target && event.target.tagName;
+      const tag = (event.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
       const key = event.key.toLowerCase();
-      const moves = {
+      const moves: Record<string, [number, number]> = {
         arrowup: [0, 1], w: [0, 1],
         arrowdown: [0, -1], s: [0, -1],
         arrowleft: [-1, 0], a: [-1, 0],
