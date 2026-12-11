@@ -1,6 +1,20 @@
 import {
-  collection, doc, getDoc, setDoc, getDocs, updateDoc, deleteDoc,
-  query, where, orderBy, limit, writeBatch, increment, arrayUnion, serverTimestamp,
+  collection,
+  doc,
+  getDoc,
+  setDoc,
+  getDocs,
+  updateDoc,
+  deleteDoc,
+  query,
+  where,
+  orderBy,
+  limit,
+  writeBatch,
+  runTransaction,
+  increment,
+  arrayUnion,
+  serverTimestamp,
 } from 'firebase/firestore';
 import type { User } from 'firebase/auth';
 import { db } from '../firebase/config';
@@ -45,50 +59,89 @@ export async function updateUsername(uid: string, username: string): Promise<voi
   await batch.commit();
 }
 
-export async function buyCharacter(uid: string, characterId: CharacterId, price: number): Promise<void> {
-  await updateDoc(doc(db, 'users', uid), {
-    coins: increment(-price),
-    unlockedCharacters: arrayUnion(characterId),
+export type CharacterPurchaseResult =
+  | 'purchased'
+  | 'already-unlocked'
+  | 'not-enough-coins';
+
+export async function buyCharacter(
+  uid: string,
+  characterId: CharacterId,
+  price: number
+): Promise<CharacterPurchaseResult> {
+  return runTransaction(db, async (transaction) => {
+    const userRef = doc(db, 'users', uid);
+    const snapshot = await transaction.get(userRef);
+
+    if (!snapshot.exists()) {
+      throw new Error('Cannot purchase a character without a user profile.');
+    }
+
+    const currentProfile = snapshot.data() as UserProfile;
+    if (currentProfile.unlockedCharacters.includes(characterId)) {
+      return 'already-unlocked';
+    }
+    if (currentProfile.coins < price) {
+      return 'not-enough-coins';
+    }
+
+    transaction.update(userRef, {
+      coins: increment(-price),
+      unlockedCharacters: arrayUnion(characterId),
+    });
+    return 'purchased';
   });
 }
 
 // ---------- GAME SESSIONS (CRUD) ----------
 
-// CREATE: save one finished game and update the player's totals in one batch
-export async function saveGameSession(profile: UserProfile, uid: string, result: GameResult): Promise<boolean> {
-  const batch = writeBatch(db);
+// CREATE: save a finished game and update player totals atomically
+export async function saveGameSession(
+  uid: string,
+  result: GameResult
+): Promise<boolean> {
   const sessionRef = doc(collection(db, 'gameSessions'));
+  const userRef = doc(db, 'users', uid);
 
-  batch.set(sessionRef, {
-    gameId: sessionRef.id,
-    userId: uid,
-    score: result.score,
-    coinsCollected: result.coins,
-    distance: result.distance,
-    duration: result.duration, // seconds
-    note: '',
-    createdAt: serverTimestamp(),
-  });
+  return runTransaction(db, async (transaction) => {
+    const snapshot = await transaction.get(userRef);
+    if (!snapshot.exists()) {
+      throw new Error('Cannot save a game without a user profile.');
+    }
 
-  const isNewBest = result.score > profile.bestScore;
-  batch.update(doc(db, 'users', uid), {
-    totalGames: increment(1),
-    coins: increment(result.coins),
-    totalCoins: increment(result.coins),
-    totalDistance: increment(result.distance),
-    bestScore: isNewBest ? result.score : profile.bestScore,
-  });
+    const currentProfile = snapshot.data() as UserProfile;
+    const isNewBest = result.score > currentProfile.bestScore;
 
-  if (isNewBest) {
-    batch.set(doc(db, 'leaderboard', uid), {
-      username: profile.username,
-      bestScore: result.score,
-      character: profile.selectedCharacter,
-      updatedAt: serverTimestamp(),
+    transaction.set(sessionRef, {
+      gameId: sessionRef.id,
+      userId: uid,
+      score: result.score,
+      coinsCollected: result.coins,
+      distance: result.distance,
+      duration: result.duration,
+      note: '',
+      createdAt: serverTimestamp(),
     });
-  }
-  await batch.commit();
-  return isNewBest;
+
+    transaction.update(userRef, {
+      totalGames: increment(1),
+      coins: increment(result.coins),
+      totalCoins: increment(result.coins),
+      totalDistance: increment(result.distance),
+      bestScore: isNewBest ? result.score : currentProfile.bestScore,
+    });
+
+    if (isNewBest) {
+      transaction.set(doc(db, 'leaderboard', uid), {
+        username: currentProfile.username,
+        bestScore: result.score,
+        character: currentProfile.selectedCharacter,
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    return isNewBest;
+  });
 }
 
 // READ: only this user's sessions, newest first (sorted here so no Firestore index is needed)

@@ -58,9 +58,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   async function unlockCharacter(id: CharacterId): Promise<string> {
     if (!user || !profile) return 'Please log in again.';
     const price = getCharacter(id).price;
-    if (profile.unlockedCharacters.includes(id)) return 'Already unlocked.';
-    if (profile.coins < price) return 'Not enough coins.';
-    await buyCharacter(user.uid, id, price);
+    const result = await buyCharacter(user.uid, id, price);
+    if (result === 'already-unlocked') return 'Already unlocked.';
+    if (result === 'not-enough-coins') return 'Not enough coins.';
     return '';
   }
 
@@ -74,7 +74,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   async function recordGame(result: GameResult): Promise<boolean> {
     if (!user || !profile) return false;
-    return saveGameSession(profile, user.uid, result);
+    return saveGameSession(user.uid, result);
   }
 
   return (
