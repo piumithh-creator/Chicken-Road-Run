@@ -25,7 +25,7 @@ React Native, Expo, TypeScript (strict mode), Firebase Authentication, Firebase 
 Splash, Login, Register, Home, Game (with Pause and Game Over screens shown on top of the game), Characters (selection + shop in one screen), Leaderboard, History, Profile, Settings.
 
 ## 6. Responsive Design
-`src/utils/useLayout.js` uses `useWindowDimensions()` with breakpoints: phone < 600, tablet < 1024, laptop < 1440, desktop >= 1440.
+`src/utils/useLayout.ts` uses `useWindowDimensions()` with breakpoints: phone < 600, tablet < 1024, laptop < 1440, desktop >= 1440.
 - Pages are centered with a maximum width on big screens.
 - Phones/tablets use bottom tabs; laptops/desktops use a side menu.
 - The game board is sized from the window so it keeps its shape. In landscape the arrow buttons move beside the board.
