@@ -25,12 +25,29 @@ export default function HistoryScreen() {
   // READ
   useFocusEffect(
     useCallback(() => {
-      if (!user) return;
+      if (!user) {
+        setSessions([]);
+        setLoading(false);
+        return;
+      }
+
+      let active = true;
       setLoading(true);
+      setError('');
       getGameSessions(user.uid)
-        .then(setSessions)
-        .catch(() => setError('Could not load your games.'))
-        .finally(() => setLoading(false));
+        .then((games) => {
+          if (active) setSessions(games);
+        })
+        .catch(() => {
+          if (active) setError('Could not load your games.');
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+
+      return () => {
+        active = false;
+      };
     }, [user])
   );
 

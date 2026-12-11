@@ -16,11 +16,23 @@ export default function LeaderboardScreen() {
   // Reload every time the screen is opened
   useFocusEffect(
     useCallback(() => {
+      let active = true;
       setLoading(true);
+      setError('');
       getLeaderboard()
-        .then(setPlayers)
-        .catch(() => setError('Could not load the leaderboard.'))
-        .finally(() => setLoading(false));
+        .then((entries) => {
+          if (active) setPlayers(entries);
+        })
+        .catch(() => {
+          if (active) setError('Could not load the leaderboard.');
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+
+      return () => {
+        active = false;
+      };
     }, [])
   );
 
