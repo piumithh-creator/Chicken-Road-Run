@@ -41,6 +41,7 @@ src/contexts      Auth, Player, Game, Settings
 src/firebase      Firebase setup
 src/services      Firestore functions
 src/game          game rules (engine.js) and keyboard hook
+src/types         shared TypeScript types (profile, game, navigation)
 src/utils         theme and responsive hook
 firestore.rules   Firestore security rules
 ```
