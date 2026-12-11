@@ -25,12 +25,14 @@ export default function GameScreen({ navigation }: GameScreenProps) {
   const [, setTick] = useState(0); // changing this redraws the board
   const [saving, setSaving] = useState(false);
   const [isNewBest, setIsNewBest] = useState(false);
+  const [saveError, setSaveError] = useState('');
 
   // Start a fresh game
   const restart = useCallback(() => {
     gameRef.current = newGame();
     savedRef.current = false;
     setIsNewBest(false);
+    setSaveError('');
     startGame();
   }, []);
 
@@ -65,7 +67,8 @@ export default function GameScreen({ navigation }: GameScreenProps) {
     try {
       setIsNewBest(await recordGame(finalResult));
     } catch (e) {
-      console.log('Could not save game', e);
+      console.error('Could not save game:', e);
+      setSaveError('Could not save this game. Check your connection.');
     }
     setSaving(false);
   }
@@ -190,6 +193,7 @@ export default function GameScreen({ navigation }: GameScreenProps) {
               bestScore={profile?.bestScore || 0}
               isNewBest={isNewBest}
               saving={saving}
+              saveError={saveError}
               onRestart={restart}
               onHome={() => navigation.goBack()}
             />
