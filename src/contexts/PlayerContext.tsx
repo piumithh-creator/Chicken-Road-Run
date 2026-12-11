@@ -11,6 +11,7 @@ import type { CharacterId, GameResult, UserProfile } from '../types';
 interface PlayerContextValue {
   profile: UserProfile | null;
   loading: boolean;
+  error: string | null;
   selectCharacter: (id: CharacterId) => Promise<void> | void;
   unlockCharacter: (id: CharacterId) => Promise<string>;
   changeUsername: (name: string) => Promise<void>;
@@ -30,21 +31,33 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   // Listen to the user's document so every screen always shows fresh data
   useEffect(() => {
     if (!user) {
       setProfile(null);
+      setLoading(false);
+      setError(null);
       return;
     }
     setLoading(true);
+    setError(null);
     const unsubscribe = onSnapshot(
       doc(db, 'users', user.uid),
       (snap) => {
         setProfile(snap.exists() ? (snap.data() as UserProfile) : null);
         setLoading(false);
+        setError(null);
       },
-      () => setLoading(false)
+      (snapshotError) => {
+        console.error('Failed to load player profile:', snapshotError);
+        setProfile(null);
+        setError(
+          'Could not load your profile. Check your connection and try again.'
+        );
+        setLoading(false);
+      }
     );
     return unsubscribe;
   }, [user]);
@@ -79,7 +92,16 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   return (
     <PlayerContext.Provider
-      value={{ profile, loading, selectCharacter, unlockCharacter, changeUsername, changeProfileImage, recordGame }}
+      value={{
+        profile,
+        loading,
+        error,
+        selectCharacter,
+        unlockCharacter,
+        changeUsername,
+        changeProfileImage,
+        recordGame,
+      }}
     >
       {children}
     </PlayerContext.Provider>

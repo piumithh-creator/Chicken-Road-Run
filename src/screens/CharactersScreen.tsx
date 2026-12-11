@@ -8,11 +8,24 @@ import type { CharacterId } from '../types';
 
 // Character selection + shop in one screen
 export default function CharactersScreen() {
-  const { profile, selectCharacter, unlockCharacter } = usePlayer();
+  const {
+    profile,
+    loading,
+    error,
+    selectCharacter,
+    unlockCharacter,
+  } = usePlayer();
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false); // stops double taps from buying twice
 
-  if (!profile) return <Loading />;
+  if (loading) return <Loading />;
+  if (!profile) {
+    return (
+      <Screen>
+        <ErrorText>{error ?? 'Your profile is unavailable.'}</ErrorText>
+      </Screen>
+    );
+  }
 
   async function handleUnlock(id: CharacterId) {
     if (busy) return;

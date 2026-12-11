@@ -1,5 +1,12 @@
 import { View, Text, StyleSheet } from 'react-native';
-import { Screen, Title, Button, Card, Loading } from '../components/UI';
+import {
+  Screen,
+  Title,
+  Button,
+  Card,
+  ErrorText,
+  Loading,
+} from '../components/UI';
 import Chicken from '../components/Chicken';
 import { usePlayer } from '../contexts/PlayerContext';
 import useLayout from '../utils/useLayout';
@@ -7,9 +14,16 @@ import { colors, getCharacter } from '../utils/theme';
 import type { HomeScreenProps } from '../types';
 
 export default function HomeScreen({ navigation }: HomeScreenProps) {
-  const { profile } = usePlayer();
+  const { profile, loading, error } = usePlayer();
   const { device } = useLayout();
-  if (!profile) return <Loading />;
+  if (loading) return <Loading />;
+  if (!profile) {
+    return (
+      <Screen>
+        <ErrorText>{error ?? 'Your profile is unavailable.'}</ErrorText>
+      </Screen>
+    );
+  }
   const big = device === 'phone' ? 110 : 150;
 
   return (

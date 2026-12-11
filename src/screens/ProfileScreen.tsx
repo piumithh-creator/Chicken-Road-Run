@@ -7,12 +7,26 @@ import { usePlayer } from '../contexts/PlayerContext';
 import { characters, colors, getCharacter } from '../utils/theme';
 
 export default function ProfileScreen() {
-  const { profile, changeUsername, changeProfileImage, selectCharacter } = usePlayer();
+  const {
+    profile,
+    loading,
+    error,
+    changeUsername,
+    changeProfileImage,
+    selectCharacter,
+  } = usePlayer();
   const [name, setName] = useState('');
   const [editing, setEditing] = useState(false);
   const [message, setMessage] = useState('');
 
-  if (!profile) return <Loading />;
+  if (loading) return <Loading />;
+  if (!profile) {
+    return (
+      <Screen>
+        <ErrorText>{error ?? 'Your profile is unavailable.'}</ErrorText>
+      </Screen>
+    );
+  }
 
   async function saveName() {
     if (name.trim().length < 3) return setMessage('Username must have at least 3 characters.');
