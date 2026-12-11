@@ -40,7 +40,7 @@ src/navigation    stack + tab navigation
 src/contexts      Auth, Player, Game, Settings
 src/firebase      Firebase setup
 src/services      Firestore functions
-src/game          game rules (engine.js) and keyboard hook
+src/game          game rules (engine.ts) and keyboard hook
 src/types         shared TypeScript types (profile, game, navigation)
 src/utils         theme and responsive hook
 firestore.rules   Firestore security rules
@@ -62,20 +62,28 @@ npm install
 cp .env.example .env     # then fill in your Firebase values
 ```
 
-## 10. Run on Android
-Check the types any time with `npm run typecheck`.
+## 10. Validate changes
+```
+npm run typecheck
+npm test
+```
+
+The game-engine tests compile the TypeScript engine into a temporary directory,
+run the tests with Node's built-in test runner, and remove the temporary output.
+
+## 11. Run on Android
 
 ```
 npx expo start
 ```
 Scan the QR code with Expo Go, or press `a` for an Android emulator.
 
-## 11. Run on Web
+## 12. Run on Web
 ```
 npx expo start --web
 ```
 
-## 12. Android APK Build
+## 13. Android APK Build
 ```
 npm install -g eas-cli
 eas login
@@ -84,7 +92,7 @@ eas build -p android --profile preview
 ```
 Add your `.env` values as EAS environment variables first (`eas env:create`) so the build can reach Firebase. Download the APK from the link EAS prints.
 
-## 13. Web Build
+## 14. Web Build
 ```
 npx expo export -p web
 ```
