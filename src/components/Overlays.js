@@ -1,0 +1,46 @@
+import React from 'react';
+import { View, Text, StyleSheet } from 'react-native';
+import { Button, Card } from './UI';
+import { colors } from '../utils/theme';
+
+// Pause screen (shown on top of the game)
+export function PauseOverlay({ onResume, onRestart, onHome }) {
+  return (
+    <View style={styles.overlay}>
+      <Card style={styles.box}>
+        <Text style={styles.heading}>Paused</Text>
+        <Button title="Resume" onPress={onResume} style={styles.btn} />
+        <Button title="Restart" onPress={onRestart} color="#2a9d8f" style={styles.btn} />
+        <Button title="Home" onPress={onHome} color={colors.muted} style={styles.btn} />
+      </Card>
+    </View>
+  );
+}
+
+// Game over screen (shown on top of the game)
+export function GameOverOverlay({ result, bestScore, isNewBest, saving, onRestart, onHome }) {
+  return (
+    <View style={styles.overlay}>
+      <Card style={styles.box}>
+        <Text style={styles.heading}>Game Over</Text>
+        <Text style={styles.reason}>{result.reason}</Text>
+        {isNewBest && <Text style={styles.record}>New best score!</Text>}
+        <Text style={styles.line}>Score: {result.score}</Text>
+        <Text style={styles.line}>Best score: {Math.max(bestScore, result.score)}</Text>
+        <Text style={styles.line}>Coins earned: {result.coins}</Text>
+        <Button title="Play Again" onPress={onRestart} loading={saving} style={styles.btn} />
+        <Button title="Home" onPress={onHome} color={colors.muted} disabled={saving} style={styles.btn} />
+      </Card>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  overlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center', padding: 16, zIndex: 10 },
+  box: { width: '100%', maxWidth: 360, alignItems: 'stretch' },
+  heading: { fontSize: 30, fontWeight: '900', color: colors.ink, textAlign: 'center', marginBottom: 8 },
+  reason: { textAlign: 'center', color: colors.muted, marginBottom: 8 },
+  record: { textAlign: 'center', color: colors.primaryDark, fontWeight: '800', marginBottom: 8 },
+  line: { fontSize: 18, color: colors.ink, textAlign: 'center', marginBottom: 4, fontWeight: '600' },
+  btn: { marginTop: 10 },
+});
