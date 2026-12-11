@@ -1,20 +1,22 @@
+import React from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { AuthProvider } from './src/contexts/AuthContext';
+import { PlayerProvider } from './src/contexts/PlayerContext';
+import { SettingsProvider } from './src/contexts/SettingsContext';
+import { GameProvider } from './src/contexts/GameContext';
+import AppNavigator from './src/navigation/AppNavigator';
 
 export default function App() {
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <AuthProvider>
+      <PlayerProvider>
+        <SettingsProvider>
+          <GameProvider>
+            <StatusBar style="dark" />
+            <AppNavigator />
+          </GameProvider>
+        </SettingsProvider>
+      </PlayerProvider>
+    </AuthProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
