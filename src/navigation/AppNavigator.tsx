@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -33,15 +34,21 @@ const tabIcons: Record<keyof TabParamList, keyof typeof Ionicons.glyphMap> = {
 // Bottom tabs on phones/tablets, side menu on laptops and desktops
 function MainTabs() {
   const { isWide } = useLayout();
+
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
+        tabBarVariant: isWide ? 'material' : 'uikit',
         tabBarPosition: isWide ? 'left' : 'bottom',
         tabBarActiveTintColor: colors.primaryDark,
-        tabBarLabelPosition: isWide ? 'below-icon' : undefined,
+        tabBarLabelPosition: isWide ? 'beside-icon' : 'below-icon',
         tabBarIcon: ({ color, size }) => (
-          <Ionicons name={tabIcons[route.name]} size={size} color={color} />
+          <Ionicons
+            name={tabIcons[route.name]}
+            size={size}
+            color={color}
+          />
         ),
       })}
     >
@@ -62,10 +69,13 @@ export default function AppNavigator() {
   // Show the splash screen for at least 1.5 seconds
   useEffect(() => {
     const timer = setTimeout(() => setSplashDone(true), 1500);
+
     return () => clearTimeout(timer);
   }, []);
 
-  if (loading || !splashDone) return <SplashScreen />;
+  if (loading || !splashDone) {
+    return <SplashScreen />;
+  }
 
   return (
     <NavigationContainer>
@@ -73,7 +83,11 @@ export default function AppNavigator() {
         {user ? (
           <>
             <Stack.Screen name="Main" component={MainTabs} />
-            <Stack.Screen name="Game" component={GameScreen} options={{ gestureEnabled: false }} />
+            <Stack.Screen
+              name="Game"
+              component={GameScreen}
+              options={{ gestureEnabled: false }}
+            />
           </>
         ) : (
           <>
