@@ -113,20 +113,48 @@ export default function GameScreen({ navigation }: GameScreenProps) {
   ).current;
 
   // Board size: fit the screen, keep the same shape
-  const controlsW = isLandscape ? 190 : 0;
-  const controlsH = isLandscape ? 0 : 170;
-  const availW = Math.min(width, 1000) - 24 - controlsW;
-  const availH = height - 80 - controlsH - 24;
-  const cell = Math.max(18, Math.min(70, Math.floor(Math.min(availW / COLS, availH / VISIBLE_ROWS))));
+  const sideControlsWidth = 190;
+  const layoutGutter = 24;
+  const sideControls =
+    isLandscape &&
+    width >= COLS * 18 + sideControlsWidth + layoutGutter;
+  const compactControls = isLandscape && !sideControls;
+  const controlsW = sideControls ? sideControlsWidth : 0;
+  const controlsH = sideControls ? 0 : compactControls ? 100 : 170;
+  const availW = Math.min(width, 1000) - layoutGutter - controlsW;
+  const availH =
+    height - (isLandscape ? 60 : 80) - controlsH - layoutGutter;
+  const minCellSize = isLandscape ? 10 : 18;
+  const cell = Math.max(
+    minCellSize,
+    Math.min(70, Math.floor(Math.min(availW / COLS, availH / VISIBLE_ROWS)))
+  );
+  const controlSize = compactControls ? 36 : 56;
   const characterColor = getCharacter(profile?.selectedCharacter).color;
 
   const dpad = (
     <View style={styles.dpad}>
-      <ArrowButton icon="chevron-up" onPress={() => handleMove(0, 1)} />
+      <ArrowButton
+        size={controlSize}
+        icon="chevron-up"
+        onPress={() => handleMove(0, 1)}
+      />
       <View style={styles.dpadRow}>
-        <ArrowButton icon="chevron-back" onPress={() => handleMove(-1, 0)} />
-        <ArrowButton icon="chevron-down" onPress={() => handleMove(0, -1)} />
-        <ArrowButton icon="chevron-forward" onPress={() => handleMove(1, 0)} />
+        <ArrowButton
+          size={controlSize}
+          icon="chevron-back"
+          onPress={() => handleMove(-1, 0)}
+        />
+        <ArrowButton
+          size={controlSize}
+          icon="chevron-down"
+          onPress={() => handleMove(0, -1)}
+        />
+        <ArrowButton
+          size={controlSize}
+          icon="chevron-forward"
+          onPress={() => handleMove(1, 0)}
+        />
       </View>
     </View>
   );
@@ -144,7 +172,13 @@ export default function GameScreen({ navigation }: GameScreenProps) {
         </TouchableOpacity>
       </View>
 
-      <View style={{ flexDirection: isLandscape ? 'row' : 'column', alignItems: 'center', justifyContent: 'center' }}>
+      <View
+        style={{
+          flexDirection: sideControls ? 'row' : 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
         <View style={{ position: 'relative' }} {...panResponder.panHandlers}>
           <GameBoard game={gameRef.current} cell={cell} characterColor={characterColor} />
           {status === 'paused' && (
@@ -161,7 +195,7 @@ export default function GameScreen({ navigation }: GameScreenProps) {
             />
           )}
         </View>
-        <View style={{ margin: 12 }}>
+        <View style={{ margin: compactControls ? 4 : 12 }}>
           {dpad}
           {device !== 'phone' && device !== 'tablet' && (
             <Text style={styles.hint}>Arrow keys / WASD to move, Space to pause</Text>
@@ -172,10 +206,30 @@ export default function GameScreen({ navigation }: GameScreenProps) {
   );
 }
 
-function ArrowButton({ icon, onPress }: { icon: keyof typeof Ionicons.glyphMap; onPress: () => void }) {
+function ArrowButton({
+  icon,
+  onPress,
+  size,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  onPress: () => void;
+  size: number;
+}) {
   return (
-    <TouchableOpacity onPress={onPress} style={styles.arrow} activeOpacity={0.7}>
-      <Ionicons name={icon} size={30} color="#fff" />
+    <TouchableOpacity
+      onPress={onPress}
+      style={[
+        styles.arrow,
+        {
+          width: size,
+          height: size,
+          margin: size === 36 ? 2 : 3,
+          borderRadius: size === 36 ? 10 : 16,
+        },
+      ]}
+      activeOpacity={0.7}
+    >
+      <Ionicons name={icon} size={size === 36 ? 22 : 30} color="#fff" />
     </TouchableOpacity>
   );
 }
